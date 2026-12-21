@@ -1,0 +1,8 @@
+node_modules
+dist
+
+# maestro
+maestro/.env
+maestro/artifacts/
+.DS_Store
+.claude/settings.local.json

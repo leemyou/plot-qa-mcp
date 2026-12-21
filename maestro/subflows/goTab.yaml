@@ -1,0 +1,6 @@
+appId: ${APP_ID}
+---
+# 하단 탭 이동. 사용: runFlow: { file: ../subflows/goTab.yaml, env: { TAB: "나의 프로필" } }
+# TAB: 인연찾기 | 이상형 소개 | 좋아요 현황 | 나의 프로필
+- tapOn: ${TAB}
+- waitForAnimationToEnd

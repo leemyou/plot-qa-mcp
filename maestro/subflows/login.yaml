@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+---
+# 시작 화면 > 관리자 전용 기능 > 관리자 로그인(활동중인 유저만)
+- tapOn: "관리자 전용 기능"
+# 시트 안 버튼은 접근성 트리에 안 잡혀서 좌표로 누른다 (관리자 로그인 / 심사자 / 테스트 순)
+- tapOn:
+    point: "50%,70%"
+- waitForAnimationToEnd # 입력 화면 라벨은 접근성 트리에 안 잡혀서 assert 대신 전환만 기다린다
+# 입력칸은 라벨 텍스트로 찾는다 (LoginManagerScreen 의 accessible={false} 덕분)
+- tapOn: "관리자 아이디"
+- inputText: ${ADMIN_ID}
+- tapOn: "관리자 비밀번호"
+- inputText: ${ADMIN_PW}
+- tapOn: "계정 전화번호"
+- inputText: ${ADMIN_PHONE}
+- tapOn: "시작하기"
+- assertVisible: "인연찾기"

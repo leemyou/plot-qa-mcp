@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+---
+# 로그인 상태에서 설정 > 나의 상태 변경 > 로그아웃
+- tapOn: "나의 프로필"
+- tapOn:
+    point: "93%,10%" # 설정(톱니) 아이콘
+- scrollUntilVisible:
+    element: "나의 상태 변경"
+- tapOn: "나의 상태 변경"
+- tapOn: "로그아웃"
+- tapOn: "로그아웃하기"
+# 좋아요 대기 중이면 한 번 더 묻는 다이얼로그가 뜬다
+- runFlow:
+    when:
+      visible: ".*매칭권 사용.*"
+    commands:
+      - tapOn:
+          point: "32%,60%"
+# 완료 시트의 "확인"은 접근성 트리에 안 잡혀서 좌표로 누른다
+- tapOn:
+    point: "50%,91%"
+- assertVisible: "시작하기"

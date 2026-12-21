@@ -1,0 +1,13 @@
+appId: ${APP_ID}
+env:
+  ADMIN_ID: ${ADMIN_ID}
+  ADMIN_PW: ${ADMIN_PW}
+  ADMIN_PHONE: ${ADMIN_PHONE}
+---
+# 로그아웃 후 관리자 로그인으로 다시 로그인
+# 이미 로그아웃 상태(시작 화면)면 로그아웃은 건너뛴다
+- runFlow:
+    when:
+      notVisible: "관리자 전용 기능"
+    file: ../subflows/logout.yaml
+- runFlow: ../subflows/login.yaml

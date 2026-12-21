@@ -1,0 +1,4 @@
+appId: ${APP_ID}
+---
+# 로그인 상태에서 로그아웃 (본문은 subflows/logout.yaml)
+- runFlow: ../subflows/logout.yaml
