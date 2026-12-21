@@ -59,6 +59,12 @@ description: 사용자가 자유롭게 적은 테스트 요청을 Claude 가 맥
 
 시뮬레이터 MCP(`mcp__Claude_Code_iOS_Simulator__control`)와 Maestro MCP 가 같은 기기를 동시에 조작하지 않는다. 한쪽만 쓴다.
 
+### 역할 분담: 터치는 Maestro flow, 판단은 Claude
+
+- 앱의 단순 터치(탭 이동, 시트 열기, 버튼 누르기)는 `maestro/flows/` 의 flow 로 실행한다. 처음 하는 동작은 `inspect_screen` 으로 탐색한 뒤 flow 로 만들어 돌린다
+- Claude 는 flow 결과를 읽고 판단·어드민 처리만 한다 (예: `RESULT=NEED_RUBY` → 어드민에서 부족분 부여 → flow 재실행)
+- Claude 가 앱에 직접 `tapOn` 하는 건 예상 밖 상황을 flow 로 해결하지 못할 때뿐이다 (예: 앱 시작 팝업을 flow 가 못 닫음). 그때도 데이터가 바뀌는 버튼(소개 받기, 결제 등)은 직접 누르지 않는다. 직접 개입한 상황은 레시피 `함정` 에 적고, 반복되면 flow 에 분기를 추가한다
+
 ## 실행 전에 읽는 문서 (Notion QA 페이지)
 
 지식 문서는 Notion `QA` 페이지(https://app.notion.com/p/43112f75f0268091ad13ebd92ca22cb9) 아래에 있다. `notion-fetch` 로 읽는다.

@@ -1,0 +1,18 @@
+appId: ${APP_ID}
+---
+# 나의 프로필 > 내 재화의 루비 잔액을 읽어 output.<OUT> 에 숫자로 넣는다 (읽기만 함)
+# 사용: runFlow: { file: ../subflows/readRuby.yaml, env: { OUT: rubyBefore } }
+# 앱을 새로 띄운 뒤 이동한다: 탭 이동이 간헐적으로 안 먹는 문제(2026-12-21, feat/T-118) 회피
+- launchApp
+- extendedWaitUntil:
+    visible: "나의 프로필"
+    timeout: 60000
+- tapOn: "나의 프로필"
+- waitForAnimationToEnd
+- extendedWaitUntil:
+    visible: "\\d+, 루비"
+    timeout: 10000
+- copyTextFrom:
+    text: "\\d+, 루비"
+- evalScript: ${output[OUT] = parseInt(String(maestro.copiedText).replace(/[^0-9,]/g, '').split(',')[0], 10)}
+- assertTrue: ${!isNaN(output[OUT])}

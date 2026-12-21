@@ -1,2 +1,5 @@
 flows:
   - flows/*.yaml
+# 루비를 쓰는 플로우는 폴더 전체 실행에서 빼고, 이름으로 하나씩만 실행한다 (run.sh <플로우>)
+excludeTags:
+  - spendsRuby

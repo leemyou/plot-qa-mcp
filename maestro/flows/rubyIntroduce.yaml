@@ -1,0 +1,89 @@
+appId: ${APP_ID}
+tags:
+  - spendsRuby
+env:
+  PRICE: "60"
+---
+# 루비로 맞춤 소개 1회 받기: 이상형 소개 > 맞춤 소개 > 인기 추천 > 같은 지역 이성
+# 실행: DEVICE=<UDID> maestro/run.sh rubyIntroduce
+# 분기 (결과는 output.result 와 debug 로그의 "RESULT=" 줄, 스크린샷 이름으로 구분):
+#   INTRODUCED  : 시트에 `새로운 인연 확인` → 1회 누름 → 완료 알림 확인 (루비 PRICE 차감)
+#   NEED_RUBY   : 시트에 `루비 충전하기` → 누르지 않고 `닫기` 로 닫고 끝 (결제 금지). 판단(어드민 부여)은 사람/Claude
+# ⚠ 소개 버튼은 재시도하지 않는다. flow 가 실패해도 다시 돌리기 전에 앱 잔액·어드민 증감 이력을 먼저 읽는다
+# 레시피: .claude/skills/e2e-run/recipes/rubyIntroduce.md / 기대값: Notion 앱 행동 ↔ 어드민 대응표
+
+# 1. 전 잔액 (읽기만)
+- runFlow:
+    file: ../subflows/readRuby.yaml
+    env:
+      OUT: rubyBefore
+- evalScript: ${console.log('RUBY_BEFORE=' + output.rubyBefore)}
+
+# 2. 소개 시트 열기. 하단 탭 이동이 간헐적으로 안 먹어서(feat/T-118) 앱을 새로 띄우고, 안 넘어가면 한 번 더 띄운다
+- launchApp
+- extendedWaitUntil:
+    visible: "이상형 소개"
+    timeout: 60000
+- tapOn: "이상형 소개"
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      notVisible: "같은 지역 이성, 가까운 곳에 사는 분"
+    commands:
+      - launchApp
+      - extendedWaitUntil:
+          visible: "이상형 소개"
+          timeout: 60000
+      - tapOn: "이상형 소개"
+      - waitForAnimationToEnd
+- tapOn: "맞춤 소개"
+- extendedWaitUntil:
+    visible: "같은 지역 이성, 가까운 곳에 사는 분"
+    timeout: 10000
+- tapOn: "같은 지역 이성, 가까운 곳에 사는 분"
+- waitForAnimationToEnd
+
+# 3. 시트 가격 확인 (다르면 실패, 아무것도 누르지 않음)
+- assertVisible: "루비 ${PRICE}개로 원하는 조건의 이성 2명을 바로 소개받아요"
+- takeScreenshot: 02-app-sheet
+
+# 4a. 루비 부족: 닫고 끝
+- runFlow:
+    when:
+      visible: "루비 충전하기"
+    commands:
+      - evalScript: ${output.result = 'NEED_RUBY'; console.log('RESULT=NEED_RUBY')}
+      - tapOn: "닫기"
+      - waitForAnimationToEnd
+
+# 4b. 소개 1회
+- runFlow:
+    when:
+      visible: "새로운 인연 확인"
+    commands:
+      - tapOn: "새로운 인연 확인"
+      # 지역 확장 확인창(가까운 지역으로 확장해서 …)이 뜨면 여기서 실패한다 → 사람이 판단
+      - extendedWaitUntil:
+          visible: "인연 확인하기"
+          timeout: 15000
+      - assertVisible: "나중에 확인하기"
+      - takeScreenshot: 03-app-result
+      - evalScript: ${output.result = 'INTRODUCED'; console.log('RESULT=INTRODUCED')}
+      - tapOn: "나중에 확인하기"
+      - waitForAnimationToEnd
+
+# 둘 다 아니면 실패
+- assertTrue:
+    condition: ${output.result === 'NEED_RUBY' || output.result === 'INTRODUCED'}
+    label: "시트 분기 확인"
+
+# 5. 후 잔액
+- runFlow:
+    file: ../subflows/readRuby.yaml
+    env:
+      OUT: rubyAfter
+- takeScreenshot: 04-app-after
+- evalScript: ${console.log('RUBY_AFTER=' + output.rubyAfter)}
+- assertTrue:
+    condition: ${output.rubyAfter === output.rubyBefore - (output.result === 'INTRODUCED' ? Number(PRICE):0)}
+    label: "잔액 변화가 분기와 맞음"
