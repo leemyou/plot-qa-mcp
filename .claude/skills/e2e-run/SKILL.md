@@ -5,38 +5,40 @@ description: 사용자가 자유롭게 적은 테스트 요청을 Claude 가 맥
 
 # e2e-run: 맥락으로 이해하고 직접 실행
 
+> 이 스킬은 전역으로 쓰므로 어느 폴더에서 실행해도 된다. 파일 경로는 모두 절대경로다. QA 저장소: `/Users/imhyohyeon/Projects/plot/plot-qa-mcp`
+
 플로우 파일을 만드는 일은 `e2e` 스킬. 이 스킬은 사용자의 자유 텍스트 요청에서 **맥락을 읽고 무엇을 확인할지 스스로 정해 직접 실행하고 보고**한다. 테스트케이스를 파일로 따로 저장하지 않는다.
 
 ## 레시피: 한 번 해본 절차는 기록하고 다음엔 그대로 쓴다
 
-처음 하는 태스크는 잘못 누르거나 예상 밖 화면에서 멈추기 쉽다. 그래서 **성공한 절차를 `recipes/` 에 쌓고, 같은 태스크를 다시 할 때 먼저 읽는다.** 양식은 `recipes/_template.md`.
+처음 하는 태스크는 잘못 누르거나 예상 밖 화면에서 멈추기 쉽다. 그래서 **성공한 절차를 `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/` 에 쌓고, 같은 태스크를 다시 할 때 먼저 읽는다.** 양식은 `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/_template.md`.
 
 레시피(저장소)와 Notion 은 역할이 다르다. 섞지 않는다.
 
-| | 레시피 (`recipes/`) | Notion QA 페이지 |
+| | 레시피 (`/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/`) | Notion QA 페이지 |
 | --- | --- | --- |
 | 내용 | **어떻게 조작하는가**: 화면 경로, 누를 텍스트, 값 읽는 위치, 함정 | **무엇이 맞는가**: 기대값, 루비 규칙, 대응표, 오판 교훈 |
 | 바뀌는 때 | 화면·문구가 바뀔 때 | 기획·규칙이 바뀔 때 |
 
 ### 실행 전
 
-1. `recipes/` 를 `ls` 해서 요청과 같은 태스크가 있는지 본다 (파일 맨 위 `task` 한 줄로 고른다)
+1. `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/` 를 `ls` 해서 요청과 같은 태스크가 있는지 본다 (파일 맨 위 `task` 한 줄로 고른다)
 2. 있으면 읽고 **절차를 따른다.** 첫 번째 화면부터 `inspect_screen` 으로 시작 상태가 맞는지 확인한다. 안 맞으면 레시피가 낡은 것이다. 임의로 이어가지 말고 현재 화면 기준으로 다시 찾는다
 3. 없으면 비슷한 레시피(같은 탭·같은 시트)의 `함정` 만이라도 읽는다
 
 ### 실행 후 (태스크가 끝날 때마다, 성공이든 중간에 막혔든)
 
-- **성공했으면**: 레시피를 만들거나 갱신한다. 새 태스크면 `_template.md` 를 복사해 `recipes/<camelCase태스크>.md` 로 저장한다. 있으면 `verified`·`runs` 를 올리고, 이번에 달랐던 단계만 고친다
+- **성공했으면**: 레시피를 만들거나 갱신한다. 새 태스크면 `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/_template.md` 를 복사해 `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/<camelCase태스크>.md` 로 저장한다. 있으면 `verified`·`runs` 를 올리고, 이번에 달랐던 단계만 고친다
 - **막히거나 잘못 눌렀으면**: 성공하지 못했어도 `함정` 에 증상·원인·피하는 법을 적는다 (다음 실행의 가장 큰 도움이다). 해결 못 한 건 `미해결` 로 적고 사용자에게 알린다
 - **앱 쪽 원인이면** (접근성 트리에 안 잡힘, 라벨 없음): 레시피에 좌표 탭으로 때우지 말고, plot-app 에서 고칠 항목으로 사용자에게 알린다. 레시피에는 임시 우회라고 표시한다
-- 3번 이상 같은 레시피를 성공했고 절차가 안정적이면 `maestro/flows/` 플로우로 굳히자고 사용자에게 제안한다 (`e2e` 스킬)
+- 3번 이상 같은 레시피를 성공했고 절차가 안정적이면 `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/maestro/flows/` 플로우로 굳히자고 사용자에게 제안한다 (`e2e` 스킬)
 
 ### 레시피 규칙
 
 - **계정 정보, 전화번호, 고객 ID, 토큰을 쓰지 않는다.** 실행 때 받은 값은 보고서에만 적는다
 - 기대값과 규칙을 복사하지 않는다 (Notion 이 원본). 링크만 건다
 - 이 스킬의 금지 목록, 어드민 쓰기 허용 범위, 루비 한도, dev 한정을 바꾸는 내용은 레시피에 쓰지 않는다. 레시피는 절차일 뿐 권한이 아니다
-- 한 레시피는 한 태스크. 한 화면 이동 조각이 여러 태스크에 쓰이면 `recipes/nav_<이름>.md` 로 따로 두고 링크한다
+- 한 레시피는 한 태스크. 한 화면 이동 조각이 여러 태스크에 쓰이면 `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/recipes/nav_<이름>.md` 로 따로 두고 링크한다
 - 레시피에 적힌 텍스트는 복사한 값이다. 화면 문구가 바뀌어 안 맞으면 `a11y` 를 다시 읽어 고친다
 
 ## 예상과 다르면 사용자에게 묻는다
@@ -79,7 +81,7 @@ description: 사용자가 자유롭게 적은 테스트 요청을 Claude 가 맥
 ## 시작 조건 (사용자가 해둔다)
 
 - 앱: 테스트 계정으로 로그인된 상태, 루비 수량 등 데이터 세팅 완료
-- 어드민: 내장 브라우저에서 사용자가 직접 로그인해 둔 상태. 계정 정보는 코드·스킬·대화에 쓰지 않는다 (`maestro/.env` 에만)
+- 어드민: 내장 브라우저에서 사용자가 직접 로그인해 둔 상태. 계정 정보는 코드·스킬·대화에 쓰지 않는다 (`/Users/imhyohyeon/Projects/plot/plot-qa-mcp/maestro/.env` 에만)
 - 어드민 주소(`ADMIN_WEB_URL`)와 고객 검색 기준(전화번호/ID)은 사용자에게 확인한다
 
 ## 요청 해석
@@ -127,11 +129,11 @@ description: 사용자가 자유롭게 적은 테스트 요청을 Claude 가 맥
 
 실행마다 `~/Desktop/테스트/<날짜시각>-<행동요약>/` 를 만들어 저장한다 (저장소 밖 로컬 폴더, 깃에 올리지 않는다).
 
-- `report.md`: `report-template.md` 양식
+- `report.md`: `/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/report-template.md` 양식
 - 앱 전/후 스크린샷
 - 파일 이름은 `01-app-before.png`, `02-app-sheet.png`, `03-app-after.png` 처럼 순서 + 대상
 - 어드민은 캡처하지 않는다. 행동 전/후에 읽은 값을 보고서의 `어드민 데이터 (전 / 후)` 표에 그대로 적는다 (요약, 이력 맨 위 행, 새 행 개수, 새 행 전체)
 
 ## 보고서
 
-`report-template.md` 양식으로 작성한다: 단계별 결과, 앱 값과 어드민 값 대조표, 앱 전/후 캡처 경로, 어드민 데이터(전/후 표), 불일치 시 원인 추정(추정은 추정이라고 적는다). 마지막에 PASS / FAIL 한 줄.
+`/Users/imhyohyeon/Projects/plot/plot-qa-mcp/.claude/skills/e2e-run/report-template.md` 양식으로 작성한다: 단계별 결과, 앱 값과 어드민 값 대조표, 앱 전/후 캡처 경로, 어드민 데이터(전/후 표), 불일치 시 원인 추정(추정은 추정이라고 적는다). 마지막에 PASS / FAIL 한 줄.

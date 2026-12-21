@@ -1,11 +1,8 @@
 {
   "mcpServers": {
-    "plot-qa": {
-      "command": "node",
-      "args": ["dist/index.js"],
-      "env": {
-        "PLOT_HUB_TOKEN": "${PLOT_HUB_TOKEN}"
-      }
+    "maestro": {
+      "command": "${HOME}/.maestro/bin/maestro",
+      "args": ["mcp"]
     }
   }
 }

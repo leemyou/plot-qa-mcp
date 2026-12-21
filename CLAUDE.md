@@ -7,6 +7,7 @@ Plot QA 저장소. MCP 서버(`src/`), Maestro 플로우(`maestro/`), QA 스킬(
 - `src/` — plot-qa MCP 서버 (TC 생성·기기 실행·결과 기록). 설명은 README.md
 - `maestro/` — 앱 플로우(`flows/`), 재사용 조각(`subflows/`), 실행기(`run.sh`), 계정 정보(`.env`, gitignore)
 - `.claude/skills/e2e` — 자연어 → Maestro 플로우 작성·수정
+- `.mcp.json` — 이 폴더에서 쓰는 MCP 중 `maestro` 만 등록. `plot-qa`·`plot-hub` 는 토큰이 필요해 사용자(전역) 설정에 둔다. 토큰을 이 저장소에 쓰지 않는다
 - `.claude/skills/e2e-run` — 앱·어드민 대조 테스트를 직접 실행하고 보고서 작성
 - `docs/qa/README.md` — QA 지식 문서 안내 (원본은 Notion)
 
